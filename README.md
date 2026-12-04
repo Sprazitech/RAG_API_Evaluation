@@ -1,3 +1,13 @@
+## 📁 Project Structure
+
+- `app.py` — FastAPI RAG API
+- `evaluation/` — Evaluation scripts and results
+  - `evaluate.py` — Manual keyword-matching evaluation (100% accuracy)
+  - `evaluate_ragas.py` — RAGAS framework evaluation
+  - `ground_truth.csv` — Test dataset
+  - `results.csv` — Manual evaluation output
+  - `ragas_results.csv` — RAGAS evaluation output
+
 # RAG API with Evaluation Metrics
 
 A production-ready Retrieval-Augmented Generation (RAG) API built with FastAPI, ChromaDB, and Ollama. This project demonstrates not only how to build a RAG pipeline but also how to rigorously evaluate its performance using quantitative metrics.

@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 import requests
 from datasets import Dataset
@@ -9,8 +10,11 @@ from langchain_ollama import OllamaLLM
 from langchain_huggingface import HuggingFaceEmbeddings
 from ragas.run_config import RunConfig
 
+# Base directory (this file lives in /evaluation, so go up one level for data)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 # 1. Judge LLM (Ollama) with a longer timeout
-judge_llm = OllamaLLM(model="qwen2.5", temperature=0, timeout=600)  # 10 min per call
+judge_llm = OllamaLLM(model="qwen2.5", temperature=0, timeout=600)
 ragas_llm = LangchainLLMWrapper(judge_llm)
 
 # 2. Embeddings
@@ -19,7 +23,8 @@ ragas_embeddings = LangchainEmbeddingsWrapper(hf_embeddings)
 
 # 3. Load ground truth and call your API
 API_URL = "http://127.0.0.1:8000/ask"
-df = pd.read_csv("ground_truth.csv")
+ground_truth_path = os.path.join(BASE_DIR, "ground_truth.csv")
+df = pd.read_csv(ground_truth_path)
 
 questions, answers, contexts = [], [], []
 print("Generating responses from your RAG API...")
@@ -53,15 +58,16 @@ result = evaluate(
     llm=ragas_llm,
     embeddings=ragas_embeddings,
     run_config=RunConfig(
-        timeout=600,          # 10 minutes per judge call
-        max_workers=1,        # only one judge request at a time
+        timeout=600,
+        max_workers=1,
         max_retries=2,
     ),
 )
 
 # 6. Save results
 df_result = result.to_pandas()
-df_result.to_csv("ragas_results.csv", index=False)
+output_path = os.path.join(BASE_DIR, "ragas_results.csv")
+df_result.to_csv(output_path, index=False)
 print("\n--- RAGAS Evaluation Complete ---")
 print(df_result)
-print("Results saved to 'ragas_results.csv'")
+print(f"Results saved to '{output_path}'")
