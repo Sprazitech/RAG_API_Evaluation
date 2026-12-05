@@ -79,8 +79,9 @@ Average Latency: ~65,000 ms (Local CPU inference)
 
 How to Run Locally
 Start Ollama and pull the models:
-# run commands
+# run these commands
 ollama pull nomic-embed-text
+
 ollama pull qwen2.5
 
 
