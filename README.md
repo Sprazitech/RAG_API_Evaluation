@@ -18,6 +18,23 @@ A production-ready Retrieval-Augmented Generation (RAG) API built with FastAPI, 
 - **Metadata Filtering**: Supports multi-user isolation by filtering context based on `user_id`.
 - **Evaluation Metrics**: Includes a dedicated evaluation framework (`evaluate.py`) that tests the system's accuracy and latency against a ground truth dataset.
 
+## Vector Search Implementation
+
+The RAG pipeline uses **ChromaDB** as the vector store with **Ollama's `nomic-embed-text`** for local embeddings:
+
+```python
+from chromadb.utils import embedding_functions
+
+ollama_ef = embedding_functions.OllamaEmbeddingFunction(
+    url="http://localhost:11434/api/embeddings",
+    model_name="nomic-embed-text"
+)
+
+collection = chroma_client.get_or_create_collection(
+    name="profiles",
+    embedding_function=ollama_ef
+)
+
 ## Architecture
 1. **Ingestion**: User uploads text via `POST /documents`. The text is converted into **Vector Embeddings** and stored in ChromaDB.
 2. **Retrieval**: User asks a question via `POST /ask`. The system performs a **Semantic Search** to find the most relevant chunk.
